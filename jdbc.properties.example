@@ -1,0 +1,15 @@
+# Database connection config for DBCP (used by util/JDBCUtil.java).
+#
+# Setup:
+#   1. Copy this file to:  web/WEB-INF/classes/jdbc.properties
+#   2. Fill in your real DB username/password below.
+#   3. The real jdbc.properties is gitignored — never commit it.
+#
+# Driver: mysql-connector-java 8.x (com.mysql.cj.jdbc.Driver)
+driverClassName=com.mysql.cj.jdbc.Driver
+url=jdbc:mysql://localhost:3306/oa?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+username=YOUR_DB_USER
+password=YOUR_DB_PASSWORD
+maxActive=50
+maxIdle=20
+maxWait=60000

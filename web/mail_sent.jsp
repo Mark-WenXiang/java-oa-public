@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+    <title> - 写信</title>
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+
+    <link rel="shortcut icon" href="favicon.ico"> <link href="css/bootstrap.min.css?v=3.3.6" rel="stylesheet">
+    <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
+    <link href="css/plugins/iCheck/custom.css" rel="stylesheet">
+    <link href="css/plugins/summernote/summernote.css" rel="stylesheet">
+    <link href="css/plugins/summernote/summernote-bs3.css" rel="stylesheet">
+    <link href="css/animate.css" rel="stylesheet">
+    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+
+</head>
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-content mailbox-content">
+                        <div class="file-manager">
+                            <a class="btn btn-block btn-primary compose-mail" href="mail_sent.jsp">写信</a>
+                            <div class="space-25"></div>
+                            <h5>文件夹</h5>
+                            <ul class="folder-list m-b-md" style="padding: 0">
+                                <li>
+                                    <a href="${pageContext.request.contextPath}/email.do?method=allView"> <i class="fa fa-inbox "></i> 收件箱 <span class="label label-warning pull-right">${noRead}</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#"> <i class="fa fa-envelope-o"></i> 发信</a>
+                                </li>
+
+                                <li>
+                                    <a href="${pageContext.request.contextPath}/email.do?method=delMail"> <i class="fa fa-trash-o"></i> 垃圾箱</a>
+                                </li>
+                            </ul>
+                            <h5>分类</h5>
+                            <ul class="category-list" style="padding: 0">
+                                <li>
+                                    <a href="mail_sent.jsp#"> <i class="fa fa-circle text-navy"></i> 工作</a>
+                                </li>
+                                <li>
+                                    <a href="mail_sent.jsp#"> <i class="fa fa-circle text-danger"></i> 文档</a>
+                                </li>
+                                <li>
+                                    <a href="mail_sent.jsp#"> <i class="fa fa-circle text-primary"></i> 社交</a>
+                                </li>
+                                <li>
+                                    <a href="mail_sent.jsp#"> <i class="fa fa-circle text-info"></i> 广告</a>
+                                </li>
+                                <li>
+                                    <a href="mail_sent.jsp#"> <i class="fa fa-circle text-warning"></i> 客户端</a>
+                                </li>
+                            </ul>
+
+                            <h5 class="tag-title">标签</h5>
+                            <ul class="tag-list" style="padding: 0">
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 朋友</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 工作</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 家庭</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 孩子</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 假期</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 音乐</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 照片</a>
+                                </li>
+                                <li><a href="mail_sent.jsp"><i class="fa fa-tag"></i> 电影</a>
+                                </li>
+                            </ul>
+                            <div class="clearfix"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-9 animated fadeInRight">
+                <div class="mail-box-header">
+                    <div class="pull-right tooltip-demo">
+
+
+                    </div>
+                    <h2>
+                    写信               <h2  style="color: #e28b41">${msg}</h2>
+                </h2>
+                </div>
+                <div class="mail-box">
+
+
+                    <div class="mail-body">
+
+                        <form class="form-horizontal" method="post" action="${pageContext.request.contextPath}/email.do?method=sendEmail">
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">发送到：</label>
+
+                                <div class="col-sm-10">
+                                    <input type="email" class="form-control" name="getemail" value="${getemail}" placeholder="请输入邮箱" required="" aria-required="true">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">主题：</label>
+
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" name="title" placeholder="请输入标题" required="" aria-required="true">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">正文：</label>
+
+                                <div class="col-sm-10">
+                                  <textarea name="cont" cols="30" rows="10" class="form-control" style="width: 750px;height: 200px"
+                                            placeholder="请输入正文详情" required="" aria-required="true"></textarea>
+                                </div>
+                            </div>
+                            <div class="mail-body text-right tooltip-demo">
+                                <button  class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Send"><i class="fa fa-reply"></i> 发送</button>
+                                <a href="" class="btn btn-danger btn-sm" data-toggle="tooltip" data-placement="top" title="放弃"><i class="fa fa-times"></i> 放弃</a>
+                            </div>
+                            <div class="clearfix"></div>
+
+                        </form>
+
+                    </div>
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局js -->
+    <script src="js/jquery.min.js?v=2.1.4"></script>
+    <script src="js/bootstrap.min.js?v=3.3.6"></script>
+
+
+
+    <!-- 自定义js -->
+    <script src="js/content.js?v=1.0.0"></script>
+
+
+    <!-- iCheck -->
+    <script src="js/plugins/iCheck/icheck.min.js"></script>
+
+    <!-- SUMMERNOTE -->
+    <script src="js/plugins/summernote/summernote.min.js"></script>
+    <script src="js/plugins/summernote/summernote-zh-CN.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.i-checks').iCheck({
+                checkboxClass: 'icheckbox_square-green',
+                radioClass: 'iradio_square-green',
+            });
+
+
+            $('.summernote').summernote({
+                lang: 'zh-CN'
+            });
+
+        });
+        var edit = function () {
+            $('.click2edit').summernote({
+                focus: true
+            });
+        };
+        var save = function () {
+            var aHTML = $('.click2edit').code(); //save HTML If you need(aHTML: array).
+            $('.click2edit').destroy();
+        };
+    </script>
+
+    
+    
+
+</body>
+
+</html>

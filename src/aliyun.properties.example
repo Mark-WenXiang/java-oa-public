@@ -1,0 +1,11 @@
+# 阿里云敏感配置模板。复制为 aliyun.properties（放 classpath：src/ 或 web/WEB-INF/classes/）并填入真实值。
+# 该文件为本地敏感配置，已加入 .gitignore，不会入库。切勿将真实 AccessKey 提交到任何仓库。
+# 注意：历史上曾将 AccessKey 硬编码于 SmsUtil/OSSUtil，已泄露，请务必先在阿里云控制台禁用旧密钥并换新。
+
+# 短信（SmsUtil）
+aliyun.sms.accessKeyId=
+aliyun.sms.accessKeySecret=
+
+# 对象存储 OSS（OSSUtil）
+aliyun.oss.accessKeyId=
+aliyun.oss.accessKeySecret=

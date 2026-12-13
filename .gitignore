@@ -1,0 +1,32 @@
+# ===== Compiled output =====
+web/WEB-INF/classes/
+*.class
+
+# ===== Sensitive local config (keep the .example template) =====
+jdbc.properties
+redis.properties
+aliyun.properties
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs / temp =====
+*.log
+logs/
+temp/
+
+# ===== Redis local persistence =====
+dump.rdb
+appendonly.aof
