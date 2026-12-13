@@ -80,15 +80,15 @@
 
             <ul class="nav nav-second-level">
               <li>
-                <a class="J_menuItem" href="add-project.jsp">新建项目</a>
+                <a class="J_menuItem" href="${pageContext.request.contextPath}/project.do?method=toAddView">新建项目</a>
               </li>
 
                 <li>
-                    <a class="J_menuItem" href="my-projects.jsp">我的项目</a>
+                    <a class="J_menuItem" href="${pageContext.request.contextPath}/project.do?method=myList">我的项目</a>
                 </li>
 
               <li>
-                <a class="J_menuItem" href="all-projects.jsp">所有项目</a>
+                <a class="J_menuItem" href="${pageContext.request.contextPath}/project.do?method=list">所有项目</a>
               </li>
             </ul>
           </li>

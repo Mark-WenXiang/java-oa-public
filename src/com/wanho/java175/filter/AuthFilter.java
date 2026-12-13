@@ -70,6 +70,12 @@ public class AuthFilter implements Filter {
             return;
         }
 
+        // 项目模块登录后可访问，新增/修改/删除由 ProjectController 校验角色
+        if (requestURI.equals("/project.do")) {
+            chain.doFilter(req, resp);
+            return;
+        }
+
         //获取session中user的key
         User user = (User)session.getAttribute("user");
         //主界面全部可看

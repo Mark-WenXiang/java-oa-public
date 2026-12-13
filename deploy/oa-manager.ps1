@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet('Start', 'Stop', 'Restart', 'Status', 'InitDb')]
+  [ValidateSet('Start', 'Stop', 'Restart', 'Status', 'InitDb', 'SeedDemo')]
   [string]$Action
 )
 
@@ -238,11 +238,39 @@ function Invoke-MySqlFile {
 
   $mysql = Join-Path $config.MySqlHome 'bin\mysql.exe'
   $argList = Get-MySqlClientBaseArgs -Database $Database
-  Invoke-OaProcess -FilePath $mysql `
-    -ArgumentList (ConvertTo-OaArgumentString $argList) `
-    -WorkingDirectory $config.BaseDir -TimeoutSec 120 `
-    -Environment @{ MYSQL_PWD = [string]$config.MySqlRootPassword } `
-    -StandardInputFile $InputFile | Out-Null
+  $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+  $startInfo.FileName = $mysql
+  $startInfo.Arguments = ConvertTo-OaArgumentString $argList
+  $startInfo.WorkingDirectory = $config.BaseDir
+  $startInfo.UseShellExecute = $false
+  $startInfo.CreateNoWindow = $true
+  $startInfo.RedirectStandardInput = $true
+  $startInfo.RedirectStandardOutput = $true
+  $startInfo.RedirectStandardError = $true
+  $startInfo.EnvironmentVariables['MYSQL_PWD'] = [string]$config.MySqlRootPassword
+
+  $process = New-Object System.Diagnostics.Process
+  $process.StartInfo = $startInfo
+  [void]$process.Start()
+  $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+  $stderrTask = $process.StandardError.ReadToEndAsync()
+
+  $bytes = [IO.File]::ReadAllBytes($InputFile)
+  $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+  $process.StandardInput.BaseStream.Flush()
+  $process.StandardInput.Close()
+
+  if (-not $process.WaitForExit(120000)) {
+    $process.Kill()
+    $process.WaitForExit()
+    throw "MySQL import timed out after 120s: $InputFile"
+  }
+  $stdout = $stdoutTask.Result
+  $stderr = $stderrTask.Result
+  if ($process.ExitCode -ne 0) {
+    $detail = ($stdout + "`n" + $stderr).Trim()
+    throw "MySQL import failed with exit code $($process.ExitCode): $InputFile`n$detail"
+  }
 }
 
 function Test-OaMySqlReady {
@@ -936,6 +964,29 @@ function Invoke-OaStop {
   Write-OaLog "OA stopped cleanly: ports $($config.TomcatPort)/$($config.MySqlPort) released, no OA process or PID residue" 'OK'
 }
 
+function Invoke-OaSeedDemo {
+  Assert-OaConfig
+  Initialize-OaAppConfig
+  $mysql = Start-OaMySql
+  Initialize-OaDatabase
+
+  $settings = Get-OaDatabaseSettings
+  $seedFile = Join-Path $PSScriptRoot 'seed-business.sql'
+  if (-not (Test-Path -LiteralPath $seedFile)) {
+    throw "Business seed file not found: $seedFile"
+  }
+
+  $seedDatabase = $settings.Database
+  if ([string]::IsNullOrWhiteSpace($seedDatabase)) {
+    $seedDatabase = $config.MySqlAppDatabase
+  }
+  Write-OaLog "Seeding demo business data into database [$seedDatabase] ..."
+  Invoke-MySqlFile -Database $seedDatabase -InputFile $seedFile
+
+  Write-OaLog 'Demo business data seeded successfully' 'OK'
+  Write-OaLog "MySQL PID $($mysql.Pid) kept running; start the app with 一键部署.bat or stop it with 一键关闭.bat" 'INFO'
+}
+
 function Invoke-OaStatus {
   $state = Read-OaState
   $processes = Get-OaProcesses
@@ -975,6 +1026,7 @@ try {
       Invoke-OaStart
     }
     'Status' { Invoke-OaStatus }
+    'SeedDemo' { Invoke-OaSeedDemo }
     'InitDb' {
       Assert-OaConfig
       Initialize-OaAppConfig

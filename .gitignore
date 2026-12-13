@@ -42,3 +42,18 @@ deploy/oa-config.local.ps1
 
 # ===== Build output =====
 target/
+
+# ===== Runtime uploads (keep seeded demo avatars) =====
+web/upload/*
+!web/upload/avatar1.jpg
+!web/upload/avatar2.jpg
+!web/upload/avatar3.jpg
+!web/upload/avatar4.jpg
+!web/upload/avatar5.jpg
+!web/upload/avatar6.jpg
+!web/upload/avatar7.jpg
+!web/upload/avatar8.jpg
+!web/upload/avatar9.jpg
+!web/upload/avatar10.jpg
+!web/upload/avatar11.jpg
+!web/upload/avatar12.jpg

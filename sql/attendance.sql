@@ -29,7 +29,8 @@ CREATE TABLE `attendance`  (
   `afternoon` time NULL DEFAULT NULL,
   `states` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statesa` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '下午考勤状态',
-  PRIMARY KEY (`id`) USING BTREE
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_attendance_user_ymd`(`userid`, `ymd`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
@@ -165,15 +166,16 @@ CREATE TABLE `project`  (
   `pid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
   `pname` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `cont` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `rate` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `rate` varchar(3) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `bonus` int(255) NULL DEFAULT NULL,
   `createtime` datetime NULL DEFAULT NULL,
   `updatetime` datetime NULL DEFAULT NULL,
-  `state
-
-s` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `state` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `del` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  PRIMARY KEY (`pid`) USING BTREE
+  PRIMARY KEY (`pid`) USING BTREE,
+  INDEX `idx_project_pname`(`pname`) USING BTREE,
+  INDEX `idx_project_state`(`state`) USING BTREE,
+  INDEX `idx_project_del`(`del`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
@@ -261,10 +263,12 @@ CREATE TABLE `user`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `user_project`;
 CREATE TABLE `user_project`  (
-  `user_project_id` int(20) NOT NULL,
+  `user_project_id` int(20) NOT NULL AUTO_INCREMENT,
   `userid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `pid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  PRIMARY KEY (`user_project_id`) USING BTREE
+  PRIMARY KEY (`user_project_id`) USING BTREE,
+  UNIQUE INDEX `uk_user_project_user_pid`(`userid`, `pid`) USING BTREE,
+  INDEX `idx_user_project_pid`(`pid`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------

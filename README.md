@@ -45,7 +45,7 @@
 
 ## 🧩 功能模块
 
-登录 / 注册 / 忘记密码（短信验证码）、部门管理、员工管理、内部邮件、客户管理、考勤、日程、工资、建议（propose）、流程审批（process / processdetails）、报销（reimbursement）、离职申请（resignation）、项目（project）。
+登录 / 注册 / 忘记密码（短信验证码）、部门管理、员工管理、内部邮件、客户管理、考勤、日程、工资、建议（propose）、流程审批（process / processdetails）、报销（reimbursement）、离职申请（resignation）、项目管理（列表/搜索/创建/成员/进度/状态）。
 
 ## 📸 界面截图
 
