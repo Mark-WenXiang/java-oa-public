@@ -24,6 +24,7 @@
 <p>
   <a href="#-特性亮点">✨ 特性</a> ·
   <a href="#-功能模块">🧩 模块</a> ·
+  <a href="#-界面截图">📸 截图</a> ·
   <a href="#-技术栈">🏗️ 技术栈</a> ·
   <a href="#-快速开始">🚀 快速开始</a> ·
   <a href="#-部署步骤">📦 部署文档</a>
@@ -45,6 +46,24 @@
 ## 🧩 功能模块
 
 登录 / 注册 / 忘记密码（短信验证码）、部门管理、员工管理、内部邮件、客户管理、考勤、日程、工资、建议（propose）、流程审批（process / processdetails）、报销（reimbursement）、离职申请（resignation）、项目（project）。
+
+## 📸 界面截图
+
+以下均为修复后项目的真实运行截图，非设计稿。
+
+> 截图环境：JDK 8 · Tomcat 9 · MySQL 8.0 · Redis 7；业务数据为本地演示数据。
+
+| 登录页 | 系统主页 |
+| :---: | :---: |
+| <img src="docs/screenshots/01-login.jpg" alt="OA 系统登录页" width="100%"/> | <img src="docs/screenshots/02-dashboard.jpg" alt="OA 系统主页" width="100%"/> |
+
+| 部门管理 | 客户管理 |
+| :---: | :---: |
+| <img src="docs/screenshots/03-departments.jpg" alt="部门管理页面" width="100%"/> | <img src="docs/screenshots/05-customers.jpg" alt="客户管理页面" width="100%"/> |
+
+| 内部邮件 | 考勤日历 |
+| :---: | :---: |
+| <img src="docs/screenshots/04-emails.jpg" alt="内部邮件收件箱" width="100%"/> | <img src="docs/screenshots/06-attendance.jpg" alt="考勤日历页面" width="100%"/> |
 
 ## 🏗️ 技术栈
 
