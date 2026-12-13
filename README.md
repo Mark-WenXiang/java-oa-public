@@ -79,6 +79,8 @@
 
 ## 🚀 快速开始
 
+> Windows 下可直接使用一键启停脚本，见 [README-本地运行.md](README-本地运行.md)。
+
 ```bash
 # 1. 建库并导入完整 schema（单文件即可）
 mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS oa CHARACTER SET utf8 COLLATE utf8_general_ci;"

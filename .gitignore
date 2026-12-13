@@ -30,3 +30,12 @@ temp/
 # ===== Redis local persistence =====
 dump.rdb
 appendonly.aof
+
+# ===== Local runtime bundle =====
+jre/
+apache-tomcat-*/
+mysql-oa/
+deploy/logs/
+deploy/run/
+deploy/oa.pid
+deploy/oa-config.local.ps1
