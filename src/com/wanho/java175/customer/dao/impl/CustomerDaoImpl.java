@@ -4,6 +4,7 @@ import com.wanho.java175.customer.dao.CustomerDao;
 import com.wanho.java175.customer.pojo.Customer;
 import com.wanho.java175.util.JDBCTemplate;
 import com.wanho.java175.util.MapperUtil;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -36,6 +37,24 @@ public class CustomerDaoImpl implements CustomerDao {
         Object[] paramAy = {pattern, pattern, pattern, pattern, pattern} ;
 
         return jdbcTemplate.queryList(sql,rs-> MapperUtil.mapper(rs, Customer.class),paramAy);
+    }
+
+    @Override
+    public PageResult<Customer> selectPage(String sch, int pageNo, int pageSize) {
+        String selectSql = "select customerid, customercompany, customername,customerphone,customeremail,"
+                + "customercity,customerintroduct,customerface from customer where customerdel = 0";
+        String countSql = "select count(*) from customer where customerdel = 0";
+        Object[] params = new Object[0];
+        if (sch != null && !sch.trim().isEmpty()) {
+            String pattern = "%" + sch.trim() + "%";
+            String filter = " and (customercompany like ? or customername like ? or customerphone like ? "
+                    + "or customeremail like ? or customercity like ?)";
+            selectSql += filter;
+            countSql += filter;
+            params = new Object[]{pattern, pattern, pattern, pattern, pattern};
+        }
+        return jdbcTemplate.queryPage(selectSql + " order by customerid", countSql,
+                rs -> MapperUtil.mapper(rs, Customer.class), pageNo, pageSize, params);
     }
 
     //查看选定客户详情

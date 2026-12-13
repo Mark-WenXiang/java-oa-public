@@ -39,3 +39,6 @@ deploy/logs/
 deploy/run/
 deploy/oa.pid
 deploy/oa-config.local.ps1
+
+# ===== Build output =====
+target/

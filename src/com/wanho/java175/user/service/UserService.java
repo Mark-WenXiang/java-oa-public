@@ -3,6 +3,7 @@ package com.wanho.java175.user.service;
 import com.wanho.java175.department.pojo.Department;
 import com.wanho.java175.login.pojo.Login;
 import com.wanho.java175.user.pojo.User;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.wages.pojo.Wages;
 
 import java.util.List;
@@ -19,6 +20,8 @@ public interface UserService {
 
     List<User> selectSearch(String sch);
 
+    PageResult<User> selectPage(String sch, int pageNo, int pageSize);
+
     boolean delOne(String userid);
 
     boolean myUpdate(User user);
@@ -32,6 +35,10 @@ public interface UserService {
     boolean updateLogin(Login login);
 
     boolean insertOneLogin(Login login);
+
+    void createUserWithLogin(User user, Login login);
+
+    void delUserCascade(String userid);
 
     User selectImg(String loginUserid);
 

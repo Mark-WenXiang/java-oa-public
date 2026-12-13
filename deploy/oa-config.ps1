@@ -10,6 +10,11 @@ if (-not (Test-Path -LiteralPath $sqlFile)) {
   $sqlFile = Join-Path $base 'sql\attendance.sql'
 }
 
+$migrationDir = Join-Path $base 'java-oa\sql\migration'
+if (-not (Test-Path -LiteralPath $migrationDir)) {
+  $migrationDir = Join-Path $base 'sql\migration'
+}
+
 $jdbcExample = Join-Path $base 'java-oa\jdbc.properties.example'
 if (-not (Test-Path -LiteralPath $jdbcExample)) {
   $jdbcExample = Join-Path $base 'jdbc.properties.example'
@@ -59,6 +64,7 @@ $config = [ordered]@{
   JdbcExample           = $jdbcExample
   RedisExample          = $redisExample
   SqlFile               = $sqlFile
+  MigrationDir          = $migrationDir
   SeedFile              = Join-Path $PSScriptRoot 'seed-demo.sql'
 
   MySqlHome             = $mySqlHome

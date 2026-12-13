@@ -169,16 +169,37 @@ java-oa/
 - 账号：`admin`
 - 密码：`123456`（数据库中以 BCrypt 哈希存储，部署后请尽快修改）
 
+## 🧱 工程化底座
+
+- **事务模板**：`JDBCTemplate.executeInTransaction` 通过线程绑定连接实现跨 DAO 事务，员工新增、级联删除已接入
+- **通用分页**：`PageResult<T>` + `JDBCTemplate.queryPage`，统一总数、总页数、上一页/下一页判断
+- **统一异常**：`AppException` + `ExceptionHandlingFilter`，页面请求转发主题化 `error.jsp`，AJAX 请求返回 JSON
+- **参数校验**：`ValidationUtils` 统一必填、长度、手机号校验
+- **访问日志与审计**：请求日志写入 `oa.log`，并异步落库 `audit_log`；管理员页面 `/auditLog.do?method=list`
+- **服务端分页**：员工、部门、客户列表与审计日志统一使用 `PageResult` + `JDBCTemplate.queryPage`
+- **REST API**：`/api/users`、`/api/departments`、`/api/audit-logs`，详见 [docs/API.md](docs/API.md)
+- **缓存封装**：`CacheUtil` 提供命名空间 key、JSON 序列化和 cache-aside；部门列表已接入 60 秒缓存
+- **依赖精简**：运行时 `web/WEB-INF/lib` 移除未引用的 Spring 与测试依赖，测试 jar 独立放在 `test/lib`
+- **一键编译/测试**：`build.bat` / `test.bat`（PowerShell 脚本在 `deploy/`），JUnit 覆盖密码、校验、分页、缓存 14 个用例
+
+```bash
+# 运行包（内置 JRE 无 javac 时需指定 JDK）
+build.bat -JdkHome "C:\Program Files\Eclipse Adoptium\jdk-8.0.x-hotspot"
+test.bat  -JdkHome "C:\Program Files\Eclipse Adoptium\jdk-8.0.x-hotspot"
+
+# 源码仓库方式需额外设置 Tomcat 根目录
+set CATALINA_HOME=C:\apache-tomcat-9.0.x
+```
+
 ## ⬆️ 已有旧库的升级（可选）
 
 仅当你已有一个用旧版 `attendance.sql` 建的老库时才需要。`sql/migration/` 下的补丁均为**加性、幂等**（`IF NOT EXISTS` / `information_schema` 守卫），可重复执行、不改动已有数据：
 
 ```bash
-cat sql/migration/001_*.sql sql/migration/002_*.sql sql/migration/003_*.sql \
-    sql/migration/004_*.sql sql/migration/005_*.sql | mysql -u root -p oa
+cat sql/migration/*.sql | mysql -u root -p oa
 ```
 
-补齐内容：`department` 4 列、`email.createday`、`customer`/`img`/`wagesdetails` 三张表、`wages.del`、`attendance.statesa`、`propose.createtime`、`schedule.time`。
+补齐内容：`department` 4 列、`email.createday`、`customer`/`img`/`wagesdetails` 三张表、`wages.del`、`attendance.statesa`、`propose.createtime`、`schedule.time`、`login.del`、5 个主键自增属性与高频查询二级索引。Windows 一键脚本会在启动时自动执行这些迁移。
 
 ## 📜 日志
 

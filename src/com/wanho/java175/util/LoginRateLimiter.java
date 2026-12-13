@@ -28,7 +28,7 @@ public final class LoginRateLimiter {
             return false;
         }
         try {
-            return RedisUtil.get(LOCK_KEY_PREFIX + userid) != null;
+            return RedisUtil.exists(LOCK_KEY_PREFIX + userid);
         } catch (Throwable e) {
             // Redis 故障或类初始化失败时降级：不锁定、不计数，保证登录主流程可用
             return false;
@@ -44,11 +44,10 @@ public final class LoginRateLimiter {
             return 0;
         }
         try {
-            Integer count = RedisUtil.get(FAIL_KEY_PREFIX + userid);
-            int c = (count == null) ? 1 : count + 1;
-            RedisUtil.set(FAIL_KEY_PREFIX + userid, c, FAIL_WINDOW_MINUTES);
+            int c = RedisUtil.getInt(FAIL_KEY_PREFIX + userid, 0) + 1;
+            RedisUtil.setInt(FAIL_KEY_PREFIX + userid, c, FAIL_WINDOW_MINUTES);
             if (c >= MAX_ATTEMPTS) {
-                RedisUtil.set(LOCK_KEY_PREFIX + userid, 1, LOCK_MINUTES);
+                RedisUtil.setInt(LOCK_KEY_PREFIX + userid, 1, LOCK_MINUTES);
             }
             return c;
         } catch (Throwable e) {
@@ -77,8 +76,7 @@ public final class LoginRateLimiter {
             return 0;
         }
         try {
-            Integer count = RedisUtil.get(FAIL_KEY_PREFIX + userid);
-            int used = (count == null) ? 0 : count;
+            int used = RedisUtil.getInt(FAIL_KEY_PREFIX + userid, 0);
             int left = MAX_ATTEMPTS - used;
             return left < 0 ? 0 : left;
         } catch (Throwable e) {

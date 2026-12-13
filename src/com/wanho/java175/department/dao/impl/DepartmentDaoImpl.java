@@ -5,6 +5,7 @@ import com.wanho.java175.department.dao.DepartmentDao;
 import com.wanho.java175.department.pojo.Department;
 import com.wanho.java175.util.JDBCTemplate;
 import com.wanho.java175.util.MapperUtil;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -83,6 +84,23 @@ public class DepartmentDaoImpl implements DepartmentDao {
         Object[] paramAy = {pattern, pattern, pattern};
 
         return jdbcTemplate.queryList(sql, rs -> MapperUtil.mapper(rs, Department.class), paramAy);
+    }
+
+    @Override
+    public PageResult<Department> selectPage(String sch, int pageNo, int pageSize) {
+        String selectSql = "select departmentid,name,introduce,createtime,updatetime "
+                + "from department where del=0 and departmentid <> 5";
+        String countSql = "select count(*) from department where del=0 and departmentid <> 5";
+        Object[] params = new Object[0];
+        if (sch != null && !sch.trim().isEmpty()) {
+            String pattern = "%" + sch.trim() + "%";
+            String filter = " and (departmentid like ? or name like ? or introduce like ?)";
+            selectSql += filter;
+            countSql += filter;
+            params = new Object[]{pattern, pattern, pattern};
+        }
+        return jdbcTemplate.queryPage(selectSql + " order by departmentid", countSql,
+                rs -> MapperUtil.mapper(rs, Department.class), pageNo, pageSize, params);
     }
 
     //删除部门

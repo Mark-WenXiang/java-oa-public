@@ -7,7 +7,6 @@ import com.wanho.java175.processdetails.service.ProApplyService;
 import com.wanho.java175.processdetails.service.ProcessAuditService;
 import com.wanho.java175.processdetails.service.impl.ProApplyServiceImpl;
 import com.wanho.java175.processdetails.service.impl.ProcessAuditServiceImpl;
-import org.springframework.beans.BeanUtils;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;

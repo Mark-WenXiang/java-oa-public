@@ -16,7 +16,7 @@ public class AttendanceDaoImpl implements AttendanceDao {
     @Override
     public boolean addMorning(Attendance attendance) {
         String sql = "insert into attendance (userid,ymd,morning,afternoon,states) values(?,?,?,?,?)";
-        Object[] paramAy = {attendance.getUserid(),attendance.getYmd(),attendance.getMorning(),attendance.getMorning(),attendance.getStates()} ;
+        Object[] paramAy = {attendance.getUserid(),attendance.getYmd(),attendance.getMorning(),attendance.getAfternoon(),attendance.getStates()} ;
         return jdbcTemplate.update(sql,paramAy);
     }
 

@@ -24,22 +24,27 @@ public class JDBCUtil {
     private static DataSource dataSource ;
 
     static {
-        try {
-            InputStream is = JDBCUtil.class.getClassLoader().getResourceAsStream("jdbc.properties") ;
+        try (InputStream is = JDBCUtil.class.getClassLoader().getResourceAsStream("jdbc.properties")) {
+            if (is == null) {
+                throw new IllegalStateException("jdbc.properties 未找到");
+            }
             Properties prop = new Properties();
             prop.load(is);
             dataSource = BasicDataSourceFactory.createDataSource(prop);
         } catch (Exception e) {
-            log.error("操作异常", e);
+            log.error("初始化数据库连接池失败", e);
         }
     }
 
     public static Connection getConnection(){
+        if (dataSource == null) {
+            throw new IllegalStateException("数据库连接池未初始化，请检查 jdbc.properties");
+        }
         try {
             return dataSource.getConnection() ;
         } catch (SQLException e) {
-            log.error("操作异常", e);
-            return null ;
+            log.error("获取数据库连接失败", e);
+            throw new IllegalStateException("获取数据库连接失败", e);
         }
     }
 

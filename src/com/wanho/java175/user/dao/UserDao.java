@@ -3,6 +3,7 @@ package com.wanho.java175.user.dao;
 import com.wanho.java175.department.pojo.Department;
 import com.wanho.java175.login.pojo.Login;
 import com.wanho.java175.user.pojo.User;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.wages.pojo.Wages;
 
 import java.util.List;
@@ -17,6 +18,8 @@ public interface UserDao {
     boolean insert(User user);
 
     List<User> selectSearch(String sch);
+
+    PageResult<User> selectPage(String sch, int pageNo, int pageSize);
 
     boolean delOne(String userid);
 

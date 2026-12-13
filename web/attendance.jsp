@@ -3,7 +3,7 @@
 <%@ page import="java.util.Date" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <head>
 
@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 
-    <title> - 日历</title>
+    <title>考勤日历</title>
     <meta name="keywords" content="">
     <meta name="description" content="">
 
@@ -24,24 +24,28 @@
     <link href="css/plugins/fullcalendar/fullcalendar.print.css" rel="stylesheet">
 
     <link href="css/animate.css" rel="stylesheet">
-    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/style.css?v=oa-1.0" rel="stylesheet">
 
 </head>
 
 <script>
-    var i=0;
-    function myDate(){
-        var now=new Date();
-        var year=now.getFullYear();
-        var month=now.getMonth()+1;
-        var day=now.getDate();
-        var hours=now.getHours();
-        var minutes=now.getMinutes();
-        var seconds=now.getSeconds();
-
-        document.getElementById("nowtime").innerHTML=year+"年"+month+"月"+day+"日"+hours+"："+minutes+"："+seconds;
+    function pad2(value) {
+        return value < 10 ? "0" + value : "" + value;
     }
-    setInterval(myDate,1000);
+    function myDate() {
+        var now = new Date();
+        var year = now.getFullYear();
+        var month = now.getMonth() + 1;
+        var day = now.getDate();
+        var hours = now.getHours();
+        var minutes = now.getMinutes();
+        var seconds = now.getSeconds();
+        var el = document.getElementById("nowtime");
+        if (el) {
+            el.innerHTML = year + "年" + pad2(month) + "月" + pad2(day) + "日 " + pad2(hours) + ":" + pad2(minutes) + ":" + pad2(seconds);
+        }
+    }
+    setInterval(myDate, 1000);
 </script>
 <%--打卡总表--%>
 <body class="gray-bg">
@@ -50,54 +54,41 @@
             <div class="col-sm-3">
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
-                        <h5>打卡日期栏</h5>
+                        <div>
+                            <h3 class="oa-page-title">今日打卡</h3>
+                            <p class="oa-page-subtitle">记录签到与签退时间</p>
+                        </div>
                         <div class="ibox-tools">
-                            <a class="collapse-link">
+                            <a class="collapse-link" aria-label="折叠打卡面板">
                                 <i class="fa fa-chevron-up"></i>
-                            </a>
-                            <a class="dropdown-toggle" data-toggle="dropdown" href="attendance.jsp#">
-                                <i class="fa fa-wrench"></i>
-                            </a>
-                            <ul class="dropdown-menu dropdown-user">
-                                <li><a href="attendance.jsp#">选项1</a>
-                                </li>
-                                <li><a href="attendance.jsp#">选项2</a>
-                                </li>
-                            </ul>
-                            <a class="close-link">
-                                <i class="fa fa-times"></i>
                             </a>
                         </div>
                     </div>
                     <div class="ibox-content">
-                        <div id='external-events'>
-                            <p>请选择</p>
+                        <div class="oa-attendance-actions">
+                            <form action="${pageContext.request.contextPath}/attendance.do?method=addMorning" method="post" class="oa-attendance-form">
+                                <%--此处进行签到录入功能  导入到***数据 表中--%>
+                                <button class="oa-attendance-button oa-attendance-in" type="submit">
+                                    <i class="fa fa-sign-in" aria-hidden="true"></i> 签到
+                                </button>
+                            </form>
 
-                    <form action="${pageContext.request.contextPath}/attendance.do?method=addMorning" method="post">
-                             <%--此处进行签到录入功能  导入到***数据 表中--%>
-                            <div class='external-event navy-bg'style="width: 70%">签到</div>
-                            <button class="btn btn-outline btn-primary dim" type="submit" ><i class="fa fa-check"></i>
-                            </button>
-                    </form>
-
-                    <form action="${pageContext.request.contextPath}/attendance.do?method=addAfternoon" method="post">
-                            <%--此处进行签退录入功能  导入到***数据 表中--%>
-                            <div class='external-event navy-bg' style="width: 70%">签退</div>
-                            <button class="btn btn-primary dim" type="submit"><i class="fa fa-check"></i>
-                            </button>
-                    </form>
-
+                            <form action="${pageContext.request.contextPath}/attendance.do?method=addAfternoon" method="post" class="oa-attendance-form">
+                                <%--此处进行签退录入功能  导入到***数据 表中--%>
+                                <button class="oa-attendance-button oa-attendance-out" type="submit">
+                                    <i class="fa fa-sign-out" aria-hidden="true"></i> 签退
+                                </button>
+                            </form>
 
                             <c:if test="${(add == true) or (update == true)}">
-                            <h1><i class="text-xxx"> ${msg}</i></h1>
+                                <div class="oa-alert" role="status"><c:out value="${msg}"/></div>
                             </c:if>
 
-                             <%--回显日期和时间--%>
-                            <p class="m-t">
-
-                                <label id="nowtime"></label>
+                            <%--回显日期和时间--%>
+                            <p class="oa-attendance-time">
+                                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                                <span id="nowtime"></span>
                             </p>
-
                         </div>
                     </div>
                 </div>
@@ -115,22 +106,13 @@
             <div class="col-sm-9">
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
-                        <h5>FullCalendar示例 </h5>
+                        <div>
+                            <h3 class="oa-page-title">考勤日历</h3>
+                            <p class="oa-page-subtitle">按月份查看出勤记录</p>
+                        </div>
                         <div class="ibox-tools">
-                            <a class="collapse-link">
+                            <a class="collapse-link" aria-label="折叠日历面板">
                                 <i class="fa fa-chevron-up"></i>
-                            </a>
-                            <a class="dropdown-toggle" data-toggle="dropdown" href="attendance.jsp#">
-                                <i class="fa fa-wrench"></i>
-                            </a>
-                            <ul class="dropdown-menu dropdown-user">
-                                <li><a href="attendance.jsp#">选项1</a>
-                                </li>
-                                <li><a href="attendance.jsp#">选项2</a>
-                                </li>
-                            </ul>
-                            <a class="close-link">
-                                <i class="fa fa-times"></i>
                             </a>
                         </div>
                     </div>

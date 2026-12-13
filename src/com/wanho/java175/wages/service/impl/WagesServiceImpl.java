@@ -37,6 +37,9 @@ public class WagesServiceImpl implements WagesService {
     @Override
     public boolean insertPay(String userid) {
         List<Wages> wagesList = wagesDao.selectMoney(userid);
+        if (wagesList == null || wagesList.isEmpty()) {
+            return false;
+        }
         int paywages = wagesList.get(0).getMoney()+wagesList.get(0).getOvertimepay()+wagesList.get(0).getBonus();
         Date time= new java.sql.Date(new java.util.Date().getTime());
         return wagesDao.insertPay(userid, paywages,time);

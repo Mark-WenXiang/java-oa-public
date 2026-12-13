@@ -27,7 +27,11 @@ public class SmsUtil {
      * @param phone
      * @param code
      */
-    public static void sendValidateCode(String phone, String code){
+    public static boolean isDebugEnabled() {
+        return "true".equalsIgnoreCase(AliyunConfig.get("sms.debug"));
+    }
+
+    public static boolean sendValidateCode(String phone, String code){
         try {
             Config config = new Config()
                     //这里修改为我们上面生成自己的AccessKey ID
@@ -45,8 +49,10 @@ public class SmsUtil {
                     .setTemplateParam("{\"code\":\""+code+"\"}");//验证码
             // 复制代码运行请自行打印 API 的返回值
             client.sendSms(sendSmsRequest);
+            return true;
         } catch (Exception e) {
-            log.error("操作异常", e);
+            log.error("短信发送失败", e);
+            return false;
         }
     }
 }

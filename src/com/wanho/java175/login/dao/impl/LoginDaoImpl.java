@@ -13,14 +13,14 @@ public class LoginDaoImpl implements LoginDao {
 
     @Override
     public Login selectByUserId(String userid) {
-        String sql = "select userid,psd from login where userid = ? ";
+        String sql = "select userid,psd from login where userid = ? and del = '0' ";
         Object[] paramAy = {userid} ;
         return (Login)jdbcTemplate.queryObject(sql,rs -> MapperUtil.mapper(rs,Login.class),paramAy);
     }
 
     @Override
     public User selectByUserPhone(String phone) {
-        String sql = "select userid,username,departmentid,positionid,sex,email,phone,introduce,del from user where phone = ? ";
+        String sql = "select userid,username,departmentid,positionid,sex,email,phone,introduce,del from user where phone = ? and del = '0' ";
         Object[] paramAy = {phone} ;
         return (User) jdbcTemplate.queryObject(sql,rs -> MapperUtil.mapper(rs,User.class),paramAy);
     }

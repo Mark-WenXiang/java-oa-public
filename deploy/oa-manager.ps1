@@ -273,6 +273,7 @@ function Assert-OaConfig {
     JdbcExample     = $config.JdbcExample
     RedisExample    = $config.RedisExample
     SqlFile         = $config.SqlFile
+    MigrationDir    = $config.MigrationDir
     SeedFile        = $config.SeedFile
     MySqlServer     = Join-Path $config.MySqlHome 'bin\mysqld.exe'
     MySqlClient     = Join-Path $config.MySqlHome 'bin\mysql.exe'
@@ -491,6 +492,17 @@ function Get-OaDatabaseSettings {
   }
 }
 
+function Apply-OaMigrations {
+  param([Parameter(Mandatory = $true)][string]$Database)
+
+  $files = @(Get-ChildItem -LiteralPath $config.MigrationDir -Filter '*.sql' -ErrorAction SilentlyContinue |
+    Sort-Object Name)
+  foreach ($file in $files) {
+    Write-OaLog "Applying migration: $($file.Name)"
+    Invoke-MySqlFile -Database $Database -InputFile $file.FullName
+  }
+}
+
 function Initialize-OaDatabase {
   $settings = Get-OaDatabaseSettings
   $database = $settings.Database.Replace('`', '``')
@@ -516,6 +528,8 @@ FLUSH PRIVILEGES;
     Write-OaLog 'Empty database detected; importing attendance.sql ...'
     Invoke-MySqlFile -Database $settings.Database -InputFile $config.SqlFile
   }
+
+  Apply-OaMigrations -Database $settings.Database
 
   $adminCount = [int](Invoke-MySqlScalar -Sql "SELECT COUNT(*) FROM ``$database``.``login`` WHERE userid='admin';")
   if ($adminCount -eq 0) {

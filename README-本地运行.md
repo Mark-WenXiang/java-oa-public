@@ -54,8 +54,9 @@
 2. 清理上次失败遗留的 PID、JSP 缓存和临时文件
 3. 启动或复用 OA MySQL
 4. 自动创建数据库/账号；空库自动导入 `sql\attendance.sql` 并补齐 admin 种子数据
-5. 启动或复用 Tomcat
-6. 等待 `/oa/index.jsp` 返回 HTTP 200 后写入 `deploy\run\oa-state.json`
+5. 自动执行 `sql\migration\*.sql` 幂等迁移（补列、主键自增、二级索引）
+6. 启动或复用 Tomcat
+7. 等待 `/oa/index.jsp` 返回 HTTP 200 后写入 `deploy\run\oa-state.json`
 
 访问：
 
@@ -78,6 +79,16 @@ http://localhost:8081/oa/index.jsp
 5. 校验 8081/3308 已释放且无 OA 进程残留
 
 全部通过后输出 `OA stopped cleanly`。停止脚本可重复执行。
+
+## 编译与测试
+
+```powershell
+# 运行包内置 JRE 不含 javac，需要指定 JDK 8
+.\build.bat -JdkHome "C:\Program Files\Eclipse Adoptium\jdk-8.0.x-hotspot"
+.\test.bat  -JdkHome "C:\Program Files\Eclipse Adoptium\jdk-8.0.x-hotspot"
+```
+
+源码仓库方式编译时还需要设置 `CATALINA_HOME` 指向 Tomcat 9。测试覆盖密码校验、参数校验、分页与缓存回源，共 14 个 JUnit 用例。REST API 说明见 [docs/API.md](docs/API.md)。
 
 ## 常用命令
 
@@ -108,6 +119,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy\oa-manager.ps1 -Actio
 - **MySQL 启动失败**：检查 `OA_MYSQL_HOME` / `MySqlHome` 和 `mysql-oa\my.ini`，查看 `mysqld.stderr.log`。
 - **数据库已有数据但缺核心表**：管理器会拒绝自动导入，避免 `attendance.sql` 的 `DROP TABLE` 误伤数据。请先备份并手动处理。
 - **Redis 未启动**：登录正常（限流 fail-open），忘记密码/短信验证码不可用。
+- **本地联调忘记密码**：Redis 必须可用；在 `web\WEB-INF\classes\aliyun.properties` 设置 `sms.debug=true` 后，验证码会返回前端（生产环境必须为 `false`）。
 
 ## 中文路径说明
 

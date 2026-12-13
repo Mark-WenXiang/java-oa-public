@@ -5,6 +5,8 @@
 # 短信（SmsUtil）
 aliyun.sms.accessKeyId=
 aliyun.sms.accessKeySecret=
+# 本地联调可设为 true：跳过真实短信并把验证码返回前端；生产环境必须为 false
+sms.debug=false
 
 # 对象存储 OSS（OSSUtil）
 aliyun.oss.accessKeyId=

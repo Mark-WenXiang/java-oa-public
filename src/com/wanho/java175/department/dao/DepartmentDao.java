@@ -1,6 +1,7 @@
 package com.wanho.java175.department.dao;
 
 import com.wanho.java175.department.pojo.Department;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -18,6 +19,8 @@ public interface DepartmentDao {
     boolean insert(Department department);
 
     List<Department> selectSearch(String sch);
+
+    PageResult<Department> selectPage(String sch, int pageNo, int pageSize);
 
     List<Department> selectUsernameList(String departmentid);
 

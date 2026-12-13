@@ -4,6 +4,8 @@ import com.wanho.java175.department.dao.DepartmentDao;
 import com.wanho.java175.department.dao.impl.DepartmentDaoImpl;
 import com.wanho.java175.department.service.DepartmentService;
 import com.wanho.java175.department.pojo.Department;
+import com.wanho.java175.util.CacheUtil;
+import com.wanho.java175.util.PageResult;
 import org.apache.commons.beanutils.ConvertUtils;
 import org.apache.commons.beanutils.converters.DateConverter;
 
@@ -14,11 +16,15 @@ import java.util.List;
 
 public class DepartmentServiceImpl implements DepartmentService {
 
+    private static final String CACHE_DEPARTMENT_ALL = CacheUtil.key("department", "all");
+    private static final int CACHE_TTL_SECONDS = 60;
+
     private DepartmentDao departmentDao = (DepartmentDao) new DepartmentDaoImpl();
 
     @Override
     public List<Department> selectAll() {
-        return departmentDao.selectAll();
+        return CacheUtil.getOrLoadList(CACHE_DEPARTMENT_ALL, Department.class, CACHE_TTL_SECONDS,
+                departmentDao::selectAll);
     }
 
     @Override
@@ -59,14 +65,21 @@ public class DepartmentServiceImpl implements DepartmentService {
 
         department.setUpdatetime(nowDate);
 
-
-
-        return departmentDao.update(department);
+        boolean updated = departmentDao.update(department);
+        if (updated) {
+            CacheUtil.delete(CACHE_DEPARTMENT_ALL);
+        }
+        return updated;
     }
 
     @Override
     public boolean delete(Department department) {
-        return departmentDao.delete(department);    }
+        boolean deleted = departmentDao.delete(department);
+        if (deleted) {
+            CacheUtil.delete(CACHE_DEPARTMENT_ALL);
+        }
+        return deleted;
+    }
 
     @Override
     public boolean insert(Department department) {
@@ -75,7 +88,11 @@ public class DepartmentServiceImpl implements DepartmentService {
 
         department.setCreatetime(updDate);
 
-        return departmentDao.insert(department);
+        boolean inserted = departmentDao.insert(department);
+        if (inserted) {
+            CacheUtil.delete(CACHE_DEPARTMENT_ALL);
+        }
+        return inserted;
     }
 
     @Override
@@ -83,6 +100,11 @@ public class DepartmentServiceImpl implements DepartmentService {
         List<Department> departmentList = departmentDao.selectSearch(sch);
 
         return departmentList;
+    }
+
+    @Override
+    public PageResult<Department> selectPage(String sch, int pageNo, int pageSize) {
+        return departmentDao.selectPage(sch, pageNo, pageSize);
     }
 
     @Override

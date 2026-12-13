@@ -24,7 +24,7 @@ public class LoginServiceImpl implements LoginService {
     @Override
     public User selectByUserPhone(String phone) {
         User user = loginDao.selectByUserPhone(phone);
-        if(user.getPhone() == null || !user.getPhone().equals(phone)||user.getUserid()==null){
+        if (user == null || user.getPhone() == null || !user.getPhone().equals(phone) || user.getUserid() == null) {
             return null;
         }
         return user;

@@ -2,7 +2,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<html>
+<html lang="zh-CN">
 
 <head>
 
@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 
-    <title> - 客户管理</title>
+    <title>客户管理</title>
     <meta name="keywords" content="">
     <meta name="description" content="">
 
@@ -19,7 +19,7 @@
     <link href="css/font-awesome.css?v=4.4.0" rel="stylesheet">
 
     <link href="css/animate.css" rel="stylesheet">
-    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/style.css?v=oa-1.0" rel="stylesheet">
 
 </head>
 
@@ -30,16 +30,21 @@
             <div class="ibox">
                 <div class="ibox-content">
                     <%--                    <span class="text small pull-right">最后更新：<i class="fa fa-clock-o"></i> 2015-09-01 12:00</span>--%>
-                    <h2>客户管理</h2>
-                    <div style="margin-bottom:10px;">
-                        <a href="${pageContext.request.contextPath}/customer.do?method=toAddCusView" class="btn btn-success"><i class="fa fa-plus"></i> 新增客户</a>
+                    <div class="oa-page-header">
+                        <div>
+                            <h2 class="oa-page-title">客户管理</h2>
+                            <p class="oa-page-subtitle">维护客户与联系人信息</p>
+                        </div>
+                        <a href="${pageContext.request.contextPath}/customer.do?method=toAddCusView" class="btn btn-primary">
+                            <i class="fa fa-plus" aria-hidden="true"></i> 新增客户
+                        </a>
                     </div>
 
                     <form method="post" class="form-horizontal"
                           action="${pageContext.request.contextPath}/customer.do?method=schCustomer">
 
                         <div class="input-group">
-                            <input type="text" placeholder="查找客户" class="input form-control" name="sch">
+                            <input type="text" placeholder="搜索客户姓名、电话或公司" class="input form-control" name="sch" aria-label="搜索客户">
                             <span class="input-group-btn">
                                         <button type="submit" class=" btn btn btn-primary"> <i class="fa fa-search"></i> 搜索</button>
 
@@ -57,7 +62,7 @@
 
                     <div class="clients-list">
                         <ul class="nav nav-tabs">
-                            <span class="pull-right small text">${customercount.customercount} 个客户</span>
+                            <span class="pull-right small text"><c:out value="${customercount.customercount}" default="0"/> 个客户</span>
                             <li class="active"><a data-toggle="tab" href="#tab-1"><i class="fa fa-user"></i> 联系人</a>
                             </li>
                             <li class=""><a data-toggle="tab" href="#tab-2"><i class="fa fa-briefcase"></i> 公司</a>
@@ -69,44 +74,42 @@
                             <div id="tab-1" class="tab-pane active">
                                 <div class="full-height-scroll">
                                     <div class="table-responsive">
-                                        <table class="table table-striped table-hover">
-                                            <tbody>
+                                        <table class="table table-striped table-hover" aria-label="客户列表">
+                                            <thead>
                                             <tr>
-                                                <%--                                                        <td class="client-avatar"><img alt="image" src="img/a2.jpg"> </td>--%>
-                                                <td><a data-toggle="tab" href="#contact-1" class="client-link"> 联系人</a>
-                                                </td>
-                                                <td class="contact-type"><i class="fa fa-phone"> </i>
-                                                <td> 联系电话</td>
-
-                                                <td class="contact-type"><i class="fa fa-flag"> </i>
-                                                <td>公司</td>
-                                                <td>操作</td>
+                                                <th>联系人</th>
+                                                <th>联系电话</th>
+                                                <th>公司</th>
+                                                <th>操作</th>
                                             </tr>
-
-                                            <%--                                                    用户信息表--%>
-                                            </tr>
-
-                                            <c:forEach items="${customerList}" var="customer">
+                                            </thead>
+                                            <tbody>
+                                            <c:if test="${empty page.list}">
+                                                <tr>
+                                                    <td colspan="4" class="oa-empty">
+                                                        <i class="fa fa-handshake-o" aria-hidden="true"></i>
+                                                        暂无客户数据
+                                                    </td>
+                                                </tr>
+                                            </c:if>
+                                            <c:forEach items="${page.list}" var="customer">
                                                 <tr class="gradeX">
-                                                    <td><a data-toggle="tab" href="#contact-1"
-                                                           class="client-link"></a>${customer.customername}</td>
-                                                    <td class="contact-type"><i class="fa fa-phone"> </i>
-                                                    <td>${customer.customerphone}</td>
-                                                    <td class="contact-type"><i class="fa fa-flag"> </i>
-                                                    <td>${customer.customercompany}</td>
+                                                    <td><c:out value="${customer.customername}"/></td>
+                                                    <td><i class="fa fa-phone" aria-hidden="true"></i> <c:out value="${customer.customerphone}"/></td>
+                                                    <td><i class="fa fa-flag" aria-hidden="true"></i> <c:out value="${customer.customercompany}"/></td>
                                                     <td class="client-status">
                                                         <a href="${pageContext.request.contextPath}/customer.do?method=cusInformation&customerid=${customer.customerid}"
-                                                           class="btn btn-outline btn-info">查看详情</a>
+                                                           class="btn btn-white btn-sm">查看详情</a>
                                                         <a href="${pageContext.request.contextPath}/customer.do?method=cusDel&customerid=${customer.customerid}"
-                                                           class="btn btn-outline btn-danger">删除客户</a>
+                                                           class="btn btn-white btn-sm">删除客户</a>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
-
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
+                                <jsp:include page="/commons/pagination.jsp"/>
                             </div>
 
                             <div id="tab-2" class="tab-pane">
@@ -125,7 +128,7 @@
                                                 </td>
                                             </tr>
 
-                                            <c:forEach items="${customerList}" var="customer">
+                                            <c:forEach items="${page.list}" var="customer">
                                                 <tr>
                                                     <td><a data-toggle="tab" href="#company-1"
                                                            class="client-link">${customer.customercompany}</a>
@@ -146,6 +149,7 @@
                                         </table>
                                     </div>
                                 </div>
+                                <jsp:include page="/commons/pagination.jsp"/>
                             </div>
 
                             <div id="tab-3" class="tab-pane">
@@ -208,6 +212,8 @@
                 <div class="ibox-content">
                     <div class="tab-content">
                         <div id="contact-1" class="tab-pane active">
+                            <c:choose>
+                            <c:when test="${not empty customerInf.customername}">
                             <div class="row m-b-lg">
 
                                 <div class="col-lg-4 text-center">
@@ -265,6 +271,14 @@
 
                                 </div>
                             </div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="oa-empty" style="padding: 72px 20px;">
+                                    <i class="fa fa-user-circle-o" aria-hidden="true"></i>
+                                    <p>从左侧列表选择客户查看详情</p>
+                                </div>
+                            </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -277,18 +291,8 @@
 <script src="js/jquery.min.js?v=2.1.4"></script>
 <script src="js/bootstrap.min.js?v=3.3.6"></script>
 
-<script src="js/plugins/slimscroll/jquery.slimscroll.min.js"></script>
-
 <!-- 自定义js -->
 <script src="js/content.js?v=1.0.0"></script>
-
-<script>
-    $(function () {
-        $('.full-height-scroll').slimScroll({
-            height: '100%'
-        });
-    });
-</script>
 
 
 </body>

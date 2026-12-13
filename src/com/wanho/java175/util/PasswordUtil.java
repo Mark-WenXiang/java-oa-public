@@ -32,7 +32,7 @@ public final class PasswordUtil {
      * @param stored 数据库存储的值（可能是 BCrypt 哈希，也可能是旧明文）
      */
     public static boolean check(String plain, String stored) {
-        if (plain == null || stored == null) {
+        if (plain == null || plain.isEmpty() || stored == null || stored.isEmpty()) {
             return false;
         }
         if (stored.startsWith("$2")) {

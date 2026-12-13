@@ -6,6 +6,9 @@ import com.wanho.java175.user.dao.UserDao;
 import com.wanho.java175.user.dao.impl.UserDaoImpl;
 import com.wanho.java175.user.pojo.User;
 import com.wanho.java175.user.service.UserService;
+import com.wanho.java175.util.AppException;
+import com.wanho.java175.util.JDBCTemplate;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.util.RequestUtil;
 import com.wanho.java175.wages.pojo.Wages;
 
@@ -18,6 +21,7 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private UserDao userDao = (UserDao) new UserDaoImpl();
+    private JDBCTemplate jdbcTemplate = new JDBCTemplate();
 
     @Override
     public List<User> selectAll() {
@@ -45,6 +49,11 @@ public class UserServiceImpl implements UserService {
     public List<User> selectSearch(String sch) {
         List<User> userList =  userDao.selectSearch(sch);
         return userList ;
+    }
+
+    @Override
+    public PageResult<User> selectPage(String sch, int pageNo, int pageSize) {
+        return userDao.selectPage(sch, pageNo, pageSize);
     }
 
     @Override
@@ -80,6 +89,39 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean insertOneLogin(Login login) {
         return userDao.insertOneLogin(login);
+    }
+
+    @Override
+    public void createUserWithLogin(User user, Login login) {
+        jdbcTemplate.executeInTransaction(() -> {
+            Date time = new java.sql.Date(new java.util.Date().getTime());
+            user.setCreatetime(time);
+            if (!userDao.insert(user)) {
+                throw new AppException(500, "创建员工失败");
+            }
+            if (!userDao.insertOneLogin(login)) {
+                throw new AppException(500, "创建登录账号失败");
+            }
+            if (!userDao.insertImg(user)) {
+                throw new AppException(500, "创建员工头像记录失败");
+            }
+            if (!userDao.addWages(user)) {
+                throw new AppException(500, "创建员工工资记录失败");
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void delUserCascade(String userid) {
+        jdbcTemplate.executeInTransaction(() -> {
+            userDao.delOneLogin(userid);
+            userDao.delOne(userid);
+            userDao.delImg(userid);
+            userDao.delWages(userid);
+            userDao.delWagesDetail(userid);
+            return null;
+        });
     }
 
     @Override

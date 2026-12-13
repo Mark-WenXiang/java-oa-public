@@ -7,6 +7,7 @@ import com.wanho.java175.login.service.impl.LoginServiceImpl;
 import com.wanho.java175.user.pojo.User;
 import com.wanho.java175.util.LoginRateLimiter;
 import com.wanho.java175.util.PasswordUtil;
+import com.wanho.java175.util.ValidationUtils;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -53,6 +54,13 @@ public class LoginController extends HttpServlet {
         String userid = request.getParameter("userid");
         String psd = request.getParameter("psd");
 
+        if (ValidationUtils.isBlank(userid) || ValidationUtils.isBlank(psd)) {
+            request.setAttribute("msg", "请输入账号和密码");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
+            return;
+        }
+        userid = userid.trim();
+
         // 账号已被锁定（连续失败超限），直接拒绝
         if (LoginRateLimiter.isLocked(userid)) {
             request.setAttribute("msg", "登录失败次数过多，账号已锁定，请 " + LoginRateLimiter.LOCK_MINUTES + " 分钟后再试");
@@ -61,8 +69,8 @@ public class LoginController extends HttpServlet {
         }
 
         Login login = loginService.selectByUserId(userid,psd);
-        //账号或密码错误
-        if(login == null||!PasswordUtil.check(psd, login.getPsd())){
+        //账号或密码错误（LoginServiceImpl 已完成 BCrypt 校验）
+        if (login == null) {
             LoginRateLimiter.recordFailure(userid);
             String msg;
             if (LoginRateLimiter.isLocked(userid)) {
@@ -76,13 +84,19 @@ public class LoginController extends HttpServlet {
         }
         //账号密码正确，清除失败计数
         LoginRateLimiter.clear(userid);
-        //账号密码正确
-        HttpSession session = request.getSession();
-        session.setAttribute("login",login);
 
-        User user =   loginService.selectPidByNow(userid);
-        String MyPositionID = user.getPositionid();
-        session.setAttribute("MyPositionID",MyPositionID);
+        User user = loginService.selectPidByNow(userid);
+        if (user == null) {
+            request.setAttribute("msg", "账号资料不完整，请联系管理员");
+            request.getRequestDispatcher("/index.jsp").forward(request, response);
+            return;
+        }
+
+        // 防会话固定：认证成功后轮换 Session ID，再写入登录态
+        HttpSession session = request.getSession(true);
+        request.changeSessionId();
+        session.setAttribute("login",login);
+        session.setAttribute("MyPositionID",user.getPositionid());
 
         response.sendRedirect(request.getContextPath()+"/index_all.jsp");
 
@@ -119,6 +133,14 @@ public class LoginController extends HttpServlet {
         // 重置成功后清除短信验证态，避免被重复使用
         session.removeAttribute("user");
         session.setAttribute("login", login);
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
+    }
+
+    protected void logout(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
         response.sendRedirect(request.getContextPath() + "/index.jsp");
     }
 

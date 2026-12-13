@@ -10,7 +10,7 @@
 <head>
     <title>Title</title>
 
-<%--    <title> - Bootstrap3 表单构建器</title>--%>
+<%--    <title>Bootstrap3 表单构建器</title>--%>
     <meta name="keywords" content="">
     <meta name="description" content="">
 
@@ -19,7 +19,7 @@
     <link href="css/animate.css" rel="stylesheet">
     <link href="css/plugins/summernote/summernote.css" rel="stylesheet">
     <link href="css/plugins/summernote/summernote-bs3.css" rel="stylesheet">
-    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/style.css?v=oa-1.0" rel="stylesheet">
 </head>
 <body>
 <h1>费用报销</h1>

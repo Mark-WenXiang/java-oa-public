@@ -7,6 +7,7 @@ import com.wanho.java175.user.dao.UserDao;
 import com.wanho.java175.user.pojo.User;
 import com.wanho.java175.util.JDBCTemplate;
 import com.wanho.java175.util.MapperUtil;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.wages.pojo.Wages;
 
 import java.util.List;
@@ -53,6 +54,26 @@ private JDBCTemplate jdbcTemplate = new JDBCTemplate();
         Object[] paramAy = {pattern, pattern, pattern, pattern, pattern} ;
 
         return jdbcTemplate.queryList(sql,rs-> MapperUtil.mapper(rs, User.class),paramAy);
+    }
+
+    @Override
+    public PageResult<User> selectPage(String sch, int pageNo, int pageSize) {
+        String selectSql = "select u.userid,u.username,u.sex,u.email,u.phone,u.introduce,"
+                + "d.name departmentname,p.name positionname "
+                + "from user u,department d,position p where u.del=0 "
+                + "and u.departmentid=d.departmentid and u.positionid=p.positionid";
+        String countSql = "select count(*) from user u,department d,position p where u.del=0 "
+                + "and u.departmentid=d.departmentid and u.positionid=p.positionid";
+        Object[] params = new Object[0];
+        if (sch != null && !sch.trim().isEmpty()) {
+            String pattern = "%" + sch.trim() + "%";
+            String filter = " and (u.userid like ? or u.username like ? or d.name like ? or p.name like ? or u.sex like ?)";
+            selectSql += filter;
+            countSql += filter;
+            params = new Object[]{pattern, pattern, pattern, pattern, pattern};
+        }
+        return jdbcTemplate.queryPage(selectSql + " order by u.userid", countSql,
+                rs -> MapperUtil.mapper(rs, User.class), pageNo, pageSize, params);
     }
 
     //删除员工

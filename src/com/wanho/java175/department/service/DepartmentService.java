@@ -2,6 +2,7 @@ package com.wanho.java175.department.service;
 
 import com.wanho.java175.department.pojo.Department;
 import com.wanho.java175.user.pojo.User;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -19,6 +20,8 @@ public interface DepartmentService {
     boolean insert(Department department);
 
     List<Department> selectSearch(String sch);
+
+    PageResult<Department> selectPage(String sch, int pageNo, int pageSize);
 
     List<Department> selectUsernameList(String department);
 

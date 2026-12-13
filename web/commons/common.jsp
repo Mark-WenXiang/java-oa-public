@@ -21,7 +21,7 @@
 	rel="stylesheet">
 <link href="${pageContext.request.contextPath }/css/isotope.css"
 	rel="stylesheet">
-<link href="${pageContext.request.contextPath }/css/style.css"
+<link href="${pageContext.request.contextPath }/css/style.css?v=oa-1.0"
 	rel="stylesheet">
 <%--    <link rel="stylesheet" href="${pageContext.request.contextPath }/css/bootstrap-3.3.4.css" /> --%>
 <link rel="stylesheet"

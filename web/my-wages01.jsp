@@ -18,7 +18,7 @@
     <link href="css/plugins/jqgrid/ui.jqgrid.css?0820" rel="stylesheet">
 
     <link href="css/animate.css" rel="stylesheet">
-    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/style.css?v=oa-1.0" rel="stylesheet">
 
     <style>
         /* Additional style to fix warning dialog position */

@@ -6,6 +6,7 @@ import com.wanho.java175.department.service.DepartmentService;
 import com.wanho.java175.department.service.impl.DepartmentServiceImpl;
 import com.wanho.java175.department.pojo.Department;
 import com.wanho.java175.login.pojo.Login;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.util.RequestUtil;
 
 import javax.servlet.ServletException;
@@ -15,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -52,13 +54,7 @@ public class DepartmentController extends HttpServlet {
     }
 
     protected void depList(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
-        List<Department> depList = departmentService.selectAll();
-
-        request.setAttribute("depList",depList);
-
-        request.getRequestDispatcher("/department.jsp").forward(request,response);
-
+        showDepartmentPage(request, response, request.getParameter("sch"), request.getParameter("pageNo"), "depList");
     }
 
     protected void updateView(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -98,14 +94,36 @@ public class DepartmentController extends HttpServlet {
 
     //搜索框方法
     protected  void searchDep(HttpServletRequest request,HttpServletResponse response) throws ServletException, IOException {
-        String sch = request.getParameter("sch");
+        showDepartmentPage(request, response, request.getParameter("sch"), request.getParameter("pageNo"), "searchDep");
+    }
 
-        List<Department> depList = departmentService.selectSearch(sch);
+    private void showDepartmentPage(HttpServletRequest request, HttpServletResponse response,
+                                    String schParam, String pageNoParam, String method) throws ServletException, IOException {
+        String sch = schParam == null ? "" : schParam.trim();
+        int pageNo = parseInt(pageNoParam, 1);
+        PageResult<Department> page = departmentService.selectPage(sch, pageNo, 8);
 
-        request.setAttribute("depList",depList);
+        String baseUrl = request.getContextPath() + "/dep.do?method=" + method;
+        if (!sch.isEmpty()) {
+            baseUrl += "&sch=" + URLEncoder.encode(sch, "UTF-8");
+        }
 
-        request.getRequestDispatcher("/department.jsp").forward(request,response);
+        request.setAttribute("page", page);
+        request.setAttribute("depList", page.getList());
+        request.setAttribute("sch", sch);
+        request.setAttribute("pageBaseUrl", baseUrl);
+        request.getRequestDispatcher("/department.jsp").forward(request, response);
+    }
 
+    private int parseInt(String value, int defaultValue) {
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     //添加部门界面

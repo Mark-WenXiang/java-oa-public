@@ -4,6 +4,7 @@ import com.wanho.java175.customer.dao.CustomerDao;
 import com.wanho.java175.customer.dao.impl.CustomerDaoImpl;
 import com.wanho.java175.customer.pojo.Customer;
 import com.wanho.java175.customer.services.CustomerService;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -27,6 +28,11 @@ public class CustomerServiceImpl implements CustomerService {
 
         List<Customer> customerList = customerDao.selectSearch(sch);
         return customerList;
+    }
+
+    @Override
+    public PageResult<Customer> selectPage(String sch, int pageNo, int pageSize) {
+        return customerDao.selectPage(sch, pageNo, pageSize);
     }
 
     @Override

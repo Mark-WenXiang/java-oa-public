@@ -4,7 +4,6 @@ import com.wanho.java175.processdetails.pojo.ProApply;
 import com.wanho.java175.processdetails.pojo.ProcessAudit;
 import com.wanho.java175.processdetails.service.ProcessAuditService;
 import lombok.Data;
-import org.springframework.beans.BeanUtils;
 import java.sql.Date;
 @Data
 public class ProcessAuditVo extends ProcessAudit {

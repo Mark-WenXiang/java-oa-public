@@ -11,6 +11,7 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @WebFilter(filterName = "AuthFilter",urlPatterns = {"/*","*.do"})
 public class AuthFilter implements Filter {
@@ -35,7 +36,7 @@ public class AuthFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) resp;
 
         String uri = request.getRequestURI();// 获得请求路径
-        if(uri.endsWith(".css") || uri.endsWith(".js")) {// 如果是css或js文件，直接放行
+        if (isStaticResource(uri)) {// 静态资源直接放行
             chain.doFilter(req, resp);
             return;
         }
@@ -52,15 +53,27 @@ public class AuthFilter implements Filter {
         Login login = (Login)session.getAttribute("login");
         //3.判断key是否为空
         if(login == null){
+            if (requestURI.startsWith("/api/")) {
+                response.setStatus(401);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"status\":401,\"msg\":\"未登录\"}");
+                return;
+            }
             //为空 跳转到登录
             response.sendRedirect(request.getContextPath()+"/index.jsp");
+            return;
+        }
+
+        // API 登录后统一放行，细分权限由 ApiServlet 判断
+        if (requestURI.startsWith("/api/")) {
+            chain.doFilter(req, resp);
             return;
         }
 
         //获取session中user的key
         User user = (User)session.getAttribute("user");
         //主界面全部可看
-        if(requestURI.equals("/index_all.jsp")||requestURI.equals("/index_v1.jsp")){
+        if(requestURI.equals("/index_all.jsp")||requestURI.equals("/index_v1.jsp")||requestURI.equals("/home.jsp")){
             chain.doFilter(req,resp);
             return;
         }
@@ -88,6 +101,15 @@ public class AuthFilter implements Filter {
 
     public void init(FilterConfig config) throws ServletException {
 
+    }
+
+    private boolean isStaticResource(String uri) {
+        String path = uri.toLowerCase(Locale.ROOT);
+        return path.endsWith(".css") || path.endsWith(".js")
+                || path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg")
+                || path.endsWith(".gif") || path.endsWith(".svg") || path.endsWith(".ico")
+                || path.endsWith(".woff") || path.endsWith(".woff2") || path.endsWith(".ttf")
+                || path.endsWith(".eot") || path.endsWith(".otf") || path.endsWith(".map");
     }
 
 }

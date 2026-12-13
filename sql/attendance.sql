@@ -22,7 +22,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ----------------------------
 DROP TABLE IF EXISTS `attendance`;
 CREATE TABLE `attendance`  (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `ymd` date NULL DEFAULT NULL,
   `userid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `morning` time NULL DEFAULT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE `department`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `email`;
 CREATE TABLE `email`  (
-  `emailid` int(40) NOT NULL,
+  `emailid` int(40) NOT NULL AUTO_INCREMENT,
   `setmail` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `getemail` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `title` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -114,6 +114,7 @@ DROP TABLE IF EXISTS `login`;
 CREATE TABLE `login`  (
   `userid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
   `psd` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `del` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0' COMMENT '软删除 0正常 1删除',
   PRIMARY KEY (`userid`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
@@ -143,7 +144,7 @@ CREATE TABLE `process`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `processdetails`;
 CREATE TABLE `processdetails`  (
-  `id` int(20) NOT NULL,
+  `id` int(20) NOT NULL AUTO_INCREMENT,
   `setid` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `processid` int(20) NULL DEFAULT NULL,
   `createtime` datetime NULL DEFAULT NULL,
@@ -211,7 +212,7 @@ CREATE TABLE `reimbursement`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `schedule`;
 CREATE TABLE `schedule`  (
-  `scheduleid` int(11) NOT NULL,
+  `scheduleid` int(11) NOT NULL AUTO_INCREMENT,
   `userid` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `title` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `cont` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -271,7 +272,7 @@ CREATE TABLE `user_project`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `wages`;
 CREATE TABLE `wages`  (
-  `wagesid` int(20) NOT NULL COMMENT '工资编号\r\n',
+  `wagesid` int(20) NOT NULL AUTO_INCREMENT COMMENT '工资编号\r\n',
   `userid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `money` int(255) NULL DEFAULT NULL,
   `overtimepay` int(20) NULL DEFAULT NULL,
@@ -279,6 +280,25 @@ CREATE TABLE `wages`  (
   `yearmonth` datetime NULL DEFAULT NULL,
   `del` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0' COMMENT '软删除 0正常 1删除',
   PRIMARY KEY (`wagesid`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
+
+-- ----------------------------
+-- Table structure for audit_log
+-- ----------------------------
+DROP TABLE IF EXISTS `audit_log`;
+CREATE TABLE `audit_log`  (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `userid` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `method` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `uri` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `status` int NULL DEFAULT NULL,
+  `duration_ms` int NULL DEFAULT NULL,
+  `ip` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `user_agent` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_audit_log_userid`(`userid`) USING BTREE,
+  INDEX `idx_audit_log_created_at`(`created_at`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 SET FOREIGN_KEY_CHECKS = 1;

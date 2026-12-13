@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 
-    <title> - 数据表格</title>
+    <title>数据表格</title>
     <meta name="keywords" content="">
     <meta name="description" content="">
 
@@ -19,7 +19,7 @@
     <link href="css/plugins/dataTables/dataTables.bootstrap.css" rel="stylesheet">
 
     <link href="css/animate.css" rel="stylesheet">
-    <link href="css/style.css?v=4.1.0" rel="stylesheet">
+    <link href="css/style.css?v=oa-1.0" rel="stylesheet">
 
 </head>
 

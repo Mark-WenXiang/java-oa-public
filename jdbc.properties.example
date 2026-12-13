@@ -13,3 +13,7 @@ password=YOUR_DB_PASSWORD
 maxActive=50
 maxIdle=20
 maxWait=60000
+validationQuery=SELECT 1
+testOnBorrow=true
+testWhileIdle=true
+timeBetweenEvictionRunsMillis=60000

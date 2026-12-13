@@ -16,8 +16,10 @@ import com.wanho.java175.user.service.PositionService;
 import com.wanho.java175.user.service.UserService;
 import com.wanho.java175.user.service.impl.PositionServiceImpl;
 import com.wanho.java175.user.service.impl.UserServiceImpl;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.util.PasswordUtil;
 import com.wanho.java175.util.RequestUtil;
+import com.wanho.java175.util.ValidationUtils;
 import com.wanho.java175.wages.pojo.Wages;
 
 import org.apache.commons.fileupload.FileItem;
@@ -33,6 +35,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.File;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Iterator;
@@ -73,14 +76,7 @@ public class UserController extends HttpServlet {
 
     //查询所有员工信息
     protected void userList(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
-        //查询所有员工
-        List<User> userList = userService.selectAll();
-
-        request.setAttribute("userList",userList);
-
-        request.getRequestDispatcher("/all-user.jsp").forward(request,response);
-
+        showUserPage(request, response, request.getParameter("sch"), request.getParameter("pageNo"), "userList");
     }
 
     //员工查询个人信息
@@ -274,8 +270,10 @@ public class UserController extends HttpServlet {
                     }
 
                     if ("newPsd".equals(name)) {
-                        //用户密码属性赋值
-                        login.setPsd(PasswordUtil.hash(value));
+                        //空值表示不修改密码
+                        if (value != null && !value.isEmpty()) {
+                            login.setPsd(PasswordUtil.hash(value));
+                        }
                     }
 
 
@@ -470,7 +468,7 @@ public class UserController extends HttpServlet {
 
                     if ("psd".equals(name)) {
                         //用户密码属性赋值
-                        login.setPsd(PasswordUtil.hash(value));
+                        login.setPsd(value == null || value.isEmpty() ? null : PasswordUtil.hash(value));
                     }
 
                     if("money".equals(name)){
@@ -492,6 +490,22 @@ public class UserController extends HttpServlet {
 
                 }
             }
+            if (ValidationUtils.isBlank(user.getUserid()) || ValidationUtils.isBlank(user.getUsername())) {
+                HttpSession session = request.getSession();
+                session.setAttribute("addMsg", "员工编号和姓名不能为空！！！");
+                session.setAttribute("user", user);
+                response.sendRedirect(request.getContextPath() + "/user.do?method=toAddView");
+                return;
+            }
+
+            if (login.getPsd() == null || login.getPsd().isEmpty()) {
+                HttpSession session = request.getSession();
+                session.setAttribute("addMsg", "密码不能为空！！！");
+                session.setAttribute("user", user);
+                response.sendRedirect(request.getContextPath() + "/user.do?method=toAddView");
+                return;
+            }
+
             //通过id查询员工
             User user1 = userService.selectOne(user.getUserid());
 
@@ -503,7 +517,7 @@ public class UserController extends HttpServlet {
 
             //通过电话号码查询员工
             User user4 = userService.selectPhone(user.getPhone());
-            if (user.getSex().equals("请选择性别")) {
+            if ("请选择性别".equals(user.getSex())) {
                 HttpSession session = request.getSession();
 
                 //传addMsg值
@@ -519,19 +533,14 @@ public class UserController extends HttpServlet {
                 session.setAttribute("user",user);
                 response.sendRedirect(request.getContextPath()+"/user.do?method=toAddView");
 
-            }else if(user1==null && user2!=null && user.getPositionid().equals("2")){
+            }else if(user1==null && user2!=null && "2".equals(user.getPositionid())){
                 //职位冲突 之前经理加入待定
                 userService.updateDepartment(user2.getUserid());
 
                 //添加用户和账号密码头像
                 login.setUserid(user.getUserid());
                 login.setDel("0");
-                userService.insert(user);
-                userService.insertOneLogin(login);
-                boolean u = userService.insertImg(user);
-
-                //添加用户基本工资
-                userService.addWages(user);
+                userService.createUserWithLogin(user, login);
 
                 //获取添加员工个人资料
                 User user5 = userService.imgSelectById(user.getUserid());
@@ -561,12 +570,7 @@ public class UserController extends HttpServlet {
                     //添加用户和账号密码头像
                     login.setUserid(user.getUserid());
                     login.setDel("0");
-                    userService.insert(user);
-                    userService.insertOneLogin(login);
-                    boolean u = userService.insertImg(user);
-
-                    //添加用户基本工资
-                    userService.addWages(user);
+                    userService.createUserWithLogin(user, login);
 
                     //把当前用户保存在 request 作用域中
                     request.setAttribute("user", user);
@@ -593,13 +597,36 @@ public class UserController extends HttpServlet {
 
     //搜索员工
     protected void search(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        showUserPage(request, response, request.getParameter("sch"), request.getParameter("pageNo"), "search");
+    }
 
-        String sch = request.getParameter("sch");
-        List<User> userList = userService.selectSearch(sch);
+    private void showUserPage(HttpServletRequest request, HttpServletResponse response,
+                              String schParam, String pageNoParam, String method) throws ServletException, IOException {
+        String sch = schParam == null ? "" : schParam.trim();
+        int pageNo = parseInt(pageNoParam, 1);
+        PageResult<User> page = userService.selectPage(sch, pageNo, 8);
 
-        request.setAttribute("userList",userList);
-        request.getRequestDispatcher("/all-user.jsp").forward(request,response);
+        String baseUrl = request.getContextPath() + "/user.do?method=" + method;
+        if (!sch.isEmpty()) {
+            baseUrl += "&sch=" + URLEncoder.encode(sch, "UTF-8");
+        }
 
+        request.setAttribute("page", page);
+        request.setAttribute("userList", page.getList());
+        request.setAttribute("sch", sch);
+        request.setAttribute("pageBaseUrl", baseUrl);
+        request.getRequestDispatcher("/all-user.jsp").forward(request, response);
+    }
+
+    private int parseInt(String value, int defaultValue) {
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     //删除员工
@@ -607,11 +634,11 @@ public class UserController extends HttpServlet {
 
         String userid = request.getParameter("userid");
 
-        userService.delOneLogin(userid);
-        userService.delOne(userid);
-        userService.delImg(userid);
-        userService.delWages(userid);
-        userService.delWagesDetail(userid);
+        if (ValidationUtils.isBlank(userid)) {
+            response.sendRedirect(request.getContextPath() + "/user.do?method=userList");
+            return;
+        }
+        userService.delUserCascade(userid);
 
         response.sendRedirect(request.getContextPath()+"/user.do?method=userList");
 

@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.wanho.java175.customer.pojo.Customer;
 import com.wanho.java175.customer.services.CustomerService;
 import com.wanho.java175.customer.services.impl.CustomerServiceImpl;
+import com.wanho.java175.util.PageResult;
 import com.wanho.java175.util.RequestUtil;
 
 import javax.servlet.ServletException;
@@ -12,6 +13,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -45,10 +47,29 @@ public class CustomerController extends HttpServlet {
 
     //查询所有客户
     protected void customerView(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        showCustomerPage(request, response, "", request.getParameter("pageNo"), "customerView");
+    }
 
-        //获取所有客户
-        List<Customer> customerList = customerService.selectAll();
-        request.setAttribute("customerList", customerList);
+    //搜索客户
+    protected void schCustomer(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        showCustomerPage(request, response, request.getParameter("sch"), request.getParameter("pageNo"), "schCustomer");
+    }
+
+    private void showCustomerPage(HttpServletRequest request, HttpServletResponse response,
+                                  String schParam, String pageNoParam, String method) throws ServletException, IOException {
+        String sch = schParam == null ? "" : schParam.trim();
+        int pageNo = parseInt(pageNoParam, 1);
+        PageResult<Customer> page = customerService.selectPage(sch, pageNo, 8);
+
+        String baseUrl = request.getContextPath() + "/customer.do?method=" + method;
+        if (!sch.isEmpty()) {
+            baseUrl += "&sch=" + URLEncoder.encode(sch, "UTF-8");
+        }
+
+        request.setAttribute("page", page);
+        request.setAttribute("customerList", page.getList());
+        request.setAttribute("sch", sch);
+        request.setAttribute("pageBaseUrl", baseUrl);
 
         //查询客户数量
         Customer customercount = customerService.selectCustomerCount();
@@ -62,31 +83,18 @@ public class CustomerController extends HttpServlet {
         Customer customerInf = customerService.selCusInformation("0");
         request.setAttribute("customerInf", customerInf);
 
-
         request.getRequestDispatcher("/customer.jsp").forward(request, response);
     }
 
-    //搜索客户
-    protected void schCustomer(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
-        //获取sch 提交
-        String sch = request.getParameter("sch");
-        List<Customer> customerList = customerService.selectSearch(sch);
-        request.setAttribute("customerList", customerList);
-
-        //获取客户数量
-        Customer customercount = customerService.selectCustomerCount();
-        request.setAttribute("customercount", customercount);
-
-        //获取被隐藏的客户
-        List<Customer> cusHiddenList = customerService.selectHidden();
-        request.setAttribute("cusHiddenList", cusHiddenList);//提交被隐藏的客户List
-
-        //传递一个空对象 用于初始化客户信息
-        Customer customerInf = customerService.selCusInformation("0");
-        request.setAttribute("customerInf", customerInf);
-
-        request.getRequestDispatcher("/customer.jsp").forward(request, response);
+    private int parseInt(String value, int defaultValue) {
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     //查询客户详情

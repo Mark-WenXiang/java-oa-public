@@ -1,6 +1,7 @@
 package com.wanho.java175.customer.dao;
 
 import com.wanho.java175.customer.pojo.Customer;
+import com.wanho.java175.util.PageResult;
 
 import java.util.List;
 
@@ -11,6 +12,8 @@ public interface CustomerDao {
     Customer selectCustomerCount();
 
     List<Customer> selectSearch(String sch);
+
+    PageResult<Customer> selectPage(String sch, int pageNo, int pageSize);
 
     Customer selCusInformation(String customerid);
 

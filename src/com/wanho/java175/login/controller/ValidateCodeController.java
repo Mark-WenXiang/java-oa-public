@@ -1,13 +1,12 @@
 package com.wanho.java175.login.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.wanho.java175.login.pojo.Login;
 import com.wanho.java175.login.service.LoginService;
 import com.wanho.java175.login.service.impl.LoginServiceImpl;
 import com.wanho.java175.login.vo.AjaxResult;
 import com.wanho.java175.user.pojo.User;
 import com.wanho.java175.util.RedisUtil;
-
+import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -17,17 +16,14 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Map;
 
-/**
- * @program: sms-demo
- * @description:
- * @author: ChaoFei.Zhang
- * @version: 1.0
- * @create: 2022-10-20 17:13
- */
 @WebServlet("/validateCode.do")
-public class ValidateCodeController  extends HttpServlet {
+@Slf4j
+public class ValidateCodeController extends HttpServlet {
+    private static final int MAX_FAILURES = 5;
+    private static final int FAIL_WINDOW_SECONDS = 5 * 60;
+    private static final String FAIL_KEY_PREFIX = "sms:fail:";
+
     private LoginService loginService = new LoginServiceImpl();
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -35,44 +31,73 @@ public class ValidateCodeController  extends HttpServlet {
     }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        //获得用户手机号码
-        String phone = request.getParameter("phone");
-        String code = request.getParameter("code");
         response.setContentType("application/json;charset=UTF-8");
         PrintWriter out = response.getWriter();
-        AjaxResult ajaxResult = new AjaxResult();
-        if("".equals(phone)){
-            ajaxResult.setStatus(504);
-            ajaxResult.setMsg("手机号未填写！！！");
-            String json = JSON.toJSONString(ajaxResult);
-            out.print(json);
-            out.flush();
-            out.close();
+        AjaxResult result = new AjaxResult();
+
+        String phone = request.getParameter("phone");
+        String code = request.getParameter("code");
+        if (phone == null || phone.trim().isEmpty() || code == null || code.trim().isEmpty()) {
+            result.setStatus(400);
+            result.setMsg("手机号或验证码未填写");
+            writeJson(out, result);
             return;
         }
-        //从内存redis 数据库中 获得当前手机号码 对应的验证码
-        Map<String,String> smsMap = RedisUtil.get(phone);
-        if (smsMap==null || smsMap.isEmpty() || !smsMap.get("code").equals(code)){
-            ajaxResult.setStatus(503);
-            ajaxResult.setMsg("短信验证码已失效或错误！！！");
-        }else {
-            User user = loginService.selectByUserPhone(phone);
-            if(user==null){
-                ajaxResult.setStatus(505);
-                ajaxResult.setMsg("手机号错误！！！");
-                String json = JSON.toJSONString(ajaxResult);
-                out.print(json);
-                out.flush();
-                out.close();
-                return;
-            }
-            HttpSession session = request.getSession();
-            ajaxResult.setStatus(200);
-            ajaxResult.setMsg("短信验证码有效！！！");
-            session.setAttribute("user",user);
+        phone = phone.trim();
+
+        if (!RedisUtil.isAvailable()) {
+            result.setStatus(503);
+            result.setMsg("短信服务暂不可用，请稍后重试");
+            writeJson(out, result);
+            return;
         }
-        String json = JSON.toJSONString(ajaxResult);
-        out.print(json);
+
+        String stored = RedisUtil.get(phone);
+        if (stored == null || !stored.equals(code.trim())) {
+            recordFailure(phone);
+            result.setStatus(503);
+            result.setMsg("短信验证码已失效或错误");
+            writeJson(out, result);
+            return;
+        }
+
+        User user = loginService.selectByUserPhone(phone);
+        if (user == null) {
+            result.setStatus(505);
+            result.setMsg("手机号错误");
+            writeJson(out, result);
+            return;
+        }
+
+        // 验证码一次性使用；验证成功后清除失败计数
+        RedisUtil.delete(phone);
+        RedisUtil.delete(FAIL_KEY_PREFIX + phone);
+
+        // 防会话固定：验证通过后轮换 Session ID 再写入待重置用户
+        HttpSession session = request.getSession(true);
+        request.changeSessionId();
+        session.setAttribute("user", user);
+
+        result.setStatus(200);
+        result.setMsg("短信验证码有效");
+        writeJson(out, result);
+    }
+
+    private void recordFailure(String phone) {
+        String failKey = FAIL_KEY_PREFIX + phone;
+        int failures = RedisUtil.getInt(failKey, 0) + 1;
+        try {
+            RedisUtil.setInt(failKey, failures, FAIL_WINDOW_SECONDS);
+            if (failures >= MAX_FAILURES) {
+                RedisUtil.delete(phone);
+            }
+        } catch (IllegalStateException e) {
+            log.warn("记录短信验证失败次数失败: {}", e.toString());
+        }
+    }
+
+    private void writeJson(PrintWriter out, AjaxResult result) {
+        out.print(JSON.toJSONString(result));
         out.flush();
         out.close();
     }

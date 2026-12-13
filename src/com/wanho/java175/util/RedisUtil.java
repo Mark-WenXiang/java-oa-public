@@ -1,129 +1,142 @@
 package com.wanho.java175.util;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
-import org.springframework.data.redis.serializer.StringRedisSerializer;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
-import redis.clients.jedis.JedisShardInfo;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
 
 /**
- * @program: sms-demo
- * @description:
- * @author: ChaoFei.Zhang
- * @version: 1.0
- * @create: 2022-10-20 15:08
+ * 轻量 Redis 客户端：直接使用 JedisPool，不依赖 Spring Data Redis。
+ * 连接/读取超时默认 300ms，Redis 故障时快速降级，避免拖慢登录主流程。
  */
 @Slf4j
-public class RedisUtil {
-    private static RedisTemplate<String,Object> redisTemplate = new RedisTemplate<>() ;
-    private static Properties prop = new Properties() ;
-    static {
-        try {
-            InputStream is = RedisUtil.class.getClassLoader().getResourceAsStream("redis.properties") ;
+public final class RedisUtil {
+    private static final int DEFAULT_TIMEOUT_MS = 300;
+    private static final JedisPool POOL = createPool();
+
+    private RedisUtil() {
+    }
+
+    private static JedisPool createPool() {
+        try (InputStream is = RedisUtil.class.getClassLoader().getResourceAsStream("redis.properties")) {
+            if (is == null) {
+                log.warn("未找到 redis.properties，Redis 功能降级");
+                return null;
+            }
+            Properties prop = new Properties();
             prop.load(is);
-            //获得 redis模板
-            redisTemplate = getRedisTemplate() ;
-        } catch (IOException e) {
-            log.error("操作异常", e);
-        }
-    }
 
-    /**
-     * 获得 redis 连接池 配置信息
-     * @return
-     */
-    private static JedisPoolConfig getConfig(){
-        JedisPoolConfig jedisPoolConfig = new JedisPoolConfig();
-        jedisPoolConfig.setMaxIdle(Integer.parseInt(prop.getProperty("redis.maxIdle")));
-        jedisPoolConfig.setMaxTotal(Integer.parseInt(prop.getProperty("redis.maxActive")));
-        jedisPoolConfig.setMaxWaitMillis(Integer.parseInt(prop.getProperty("redis.maxWait")));
-        jedisPoolConfig.setTestOnBorrow(Boolean.parseBoolean(prop.getProperty("redis.testOnBorrow")));
-        return jedisPoolConfig ;
-    }
+            JedisPoolConfig config = new JedisPoolConfig();
+            config.setMaxIdle(parseInt(prop, "redis.maxIdle", 8));
+            config.setMaxTotal(parseInt(prop, "redis.maxActive", 16));
+            config.setMaxWaitMillis(parseInt(prop, "redis.maxWait", 1000));
+            config.setTestOnBorrow(Boolean.parseBoolean(prop.getProperty("redis.testOnBorrow", "true")));
 
-    /**
-     * 获得  redis 连接工厂
-     * @return
-     */
-    private static JedisConnectionFactory getJedisConnectionFactory(){
-        JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
-        JedisPoolConfig jedisPoolConfig = getConfig() ;
-        jedisConnectionFactory.setPoolConfig(jedisPoolConfig);
-        JedisShardInfo jedisShardInfo = new JedisShardInfo(prop.getProperty("redis.host"),Integer.parseInt(prop.getProperty("redis.port")));
-        // 密码非空时启用认证；redis.properties 为本地敏感配置，不入库（参考 redis.properties.example）
-        String redisPass = prop.getProperty("redis.pass");
-        if (redisPass != null && !redisPass.isEmpty()) {
-            jedisShardInfo.setPassword(redisPass);
-        }
-        jedisConnectionFactory.setShardInfo(jedisShardInfo);
-        return jedisConnectionFactory ;
-    }
-
-    /**
-     * 获得redis 模板 操作类
-     * @return
-     */
-    private static RedisTemplate getRedisTemplate(){
-        JedisConnectionFactory jedisConnectionFactory = getJedisConnectionFactory();
-        redisTemplate.setConnectionFactory(jedisConnectionFactory);
-        StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
-        GenericJackson2JsonRedisSerializer jsonRedisSerializer = new GenericJackson2JsonRedisSerializer();
-        redisTemplate.setKeySerializer(stringRedisSerializer);
-        redisTemplate.setValueSerializer(jsonRedisSerializer);
-        redisTemplate.setHashKeySerializer(stringRedisSerializer);
-        redisTemplate.setHashValueSerializer(jsonRedisSerializer);
-        redisTemplate.setEnableTransactionSupport(true);
-        /**必须执行这个函数,初始化RedisTemplate*/
-        redisTemplate.afterPropertiesSet();
-        return redisTemplate ;
-    }
-
-    /**
-     * 根据 key 获得值
-     * @param key
-     * @return
-     */
-    public  static <T> T get(String key){
-        try {
-            return (T)redisTemplate.opsForValue().get(key);
+            String host = prop.getProperty("redis.host", "127.0.0.1").trim();
+            int port = parseInt(prop, "redis.port", 6379);
+            int timeout = parseInt(prop, "redis.timeout", DEFAULT_TIMEOUT_MS);
+            String password = prop.getProperty("redis.pass");
+            if (password != null && password.isEmpty()) {
+                password = null;
+            }
+            return new JedisPool(config, host, port, timeout, password);
         } catch (Exception e) {
-            //忽略异常  key 不存在  直接返回null
-            // log.error("操作异常", e);
+            log.warn("Redis 初始化失败，相关功能降级: {}", e.toString());
             return null;
         }
     }
 
-    /**
-     * 设置 key ，value   会员的购物车 没有过期时间
-     * @param key
-     * @param value
-     */
-    public  static void set(String key,Object value){
-        redisTemplate.opsForValue().set(key, value);
+    private static int parseInt(Properties prop, String key, int defaultValue) {
+        String value = prop.getProperty(key);
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
-    /**
-     * 设置key  value  游客购物车 默认 30 过期   自动从redis删除
-     *                短信验证码  设置为5分钟 过期  自动从redis中删除
-     * @param key
-     * @param value
-     * @param time
-     */
-    public  static void set(String key,Object value,int time){
-        redisTemplate.opsForValue().set(key, value,time, TimeUnit.MINUTES);
+    public static boolean isAvailable() {
+        return POOL != null;
     }
-    /**
-     * 根据 key 删除
-     * @param key
-     */
-    public  static void delete(String key){
-        redisTemplate.delete(key);
+
+    public static String get(String key) {
+        if (POOL == null || key == null) {
+            return null;
+        }
+        try (Jedis jedis = POOL.getResource()) {
+            return jedis.get(key);
+        } catch (Exception e) {
+            log.warn("Redis GET 失败，按未命中处理: {}", e.toString());
+            return null;
+        }
+    }
+
+    public static int getInt(String key, int defaultValue) {
+        String value = get(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
+    public static void set(String key, String value) {
+        write(jedis -> jedis.set(key, value));
+    }
+
+    public static void set(String key, String value, int expireSeconds) {
+        write(jedis -> jedis.setex(key, expireSeconds, value));
+    }
+
+    public static void setInt(String key, int value, int expireSeconds) {
+        set(key, String.valueOf(value), expireSeconds);
+    }
+
+    private static void write(JedisAction action) {
+        if (POOL == null) {
+            throw new IllegalStateException("Redis 不可用");
+        }
+        try (Jedis jedis = POOL.getResource()) {
+            action.run(jedis);
+        } catch (Exception e) {
+            throw new IllegalStateException("Redis 写入失败", e);
+        }
+    }
+
+    public static void delete(String key) {
+        if (POOL == null || key == null) {
+            return;
+        }
+        try (Jedis jedis = POOL.getResource()) {
+            jedis.del(key);
+        } catch (Exception e) {
+            log.warn("Redis DEL 失败: {}", e.toString());
+        }
+    }
+
+    public static boolean exists(String key) {
+        if (POOL == null || key == null) {
+            return false;
+        }
+        try (Jedis jedis = POOL.getResource()) {
+            return jedis.exists(key);
+        } catch (Exception e) {
+            log.warn("Redis EXISTS 失败，按不存在处理: {}", e.toString());
+            return false;
+        }
+    }
+
+    @FunctionalInterface
+    private interface JedisAction {
+        void run(Jedis jedis);
     }
 }
